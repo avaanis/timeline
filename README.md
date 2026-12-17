@@ -1,28 +1,35 @@
-# The Timeline
+# The Timeline 🐸
 
-A single-page pixel-art memory timeline. No build step or JavaScript framework is required.
+A pixel-art memory timeline for GitHub Pages, built around the original Froggy, lily-pad, lotus, pond, and pixel-heart reunion artwork.
 
-## Run locally
+## Files
 
-Open `index.html` in a modern browser. Add memories with **Add a memory**. Edits are saved in that browser's local storage.
+- `index.html` — the complete website. The 11 memories are also embedded in the page as a fallback.
+- `memories.json` — the same 11 memories, loaded by the page when hosted beside `index.html`.
+
+## Timeline structure
+
+- 11 memories, sorted chronologically from 1 October 2024 through 17 December 2026.
+- 22 lily-pad stops: an ordinary travel pad, then a memory pad, repeated for each memory.
+- Pad positions are randomized into a winding left-right route each time the layout is rebuilt. Memory order remains chronological.
+- The final memory, **The Ask**, has a YES-only interaction. The next part of the journey is locked until YES is clicked.
+- Froggy then reaches Jumper and the original full-screen pixel-heart reunion plays.
 
 ## Publish with GitHub Pages
 
 1. Upload `index.html` and `memories.json` to the root of your GitHub repository.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select your `main` branch and `/ (root)`, then save.
-4. After GitHub Pages finishes deploying, open the published site.
+2. If you have photos, add a `photos` folder and use paths such as `photos/our-day.jpg` in a memory.
+3. In GitHub, open **Settings → Pages**.
+4. Choose **Deploy from a branch**, select your `main` branch and `/ (root)`, then save.
 
-## Publish your memories
+## Editing memories
 
-Memories added in the browser are local to that browser until exported. Click **Export memories** to download an updated `memories.json`, then replace the repository's copy with that file and commit the change. The site reads `memories.json` when it loads.
+Use **Add a leap** to add a memory, or open an ordinary memory pad and choose **Edit this leap**. Dates are used to sort memories chronologically. A date display override is available for entries with multiple dates, such as **The Birthdays**.
 
-For photos, add image files to a repository folder such as `photos/` and enter paths such as `photos/your-photo.jpg` in the memory editor. Public GitHub Pages sites are visible to anyone with the URL, so do not publish private information.
+Changes are saved in the browser where they were made. To publish those changes for everyone:
 
-## Controls
+1. Click **Download memories.json** on the website.
+2. Replace the repository's existing `memories.json` with the downloaded file.
+3. Commit and push the change to GitHub.
 
-- Click a lily pad to hop to it and open its memory.
-- Use **W/A/S/D** or the arrow keys to hop between stops without opening memories.
-- Use the Hop back / Hop forward buttons on touch devices.
-- Add, edit, delete, import, and export memories from the page.
-- Froggy has a tiny secret: click him three times.
+The site is static and does not require a server, build step, framework, or package installation. The Pixelify Sans font is loaded from Google Fonts; if it is unavailable, the page falls back to a monospace font.
