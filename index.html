@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#CFE3F1">
+  <title>The Timeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --water: #CFE3F1;
+      --water-deep: #B8D6E9;
+      --bank: #AFC58F;
+      --bank-light: #DCE8C7;
+      --leaf: #8EAD82;
+      --leaf-light: #B5CC9D;
+      --pink: #F2B9C1;
+      --pink-deep: #E69B97;
+      --cream: #FFFDF4;
+      --ink: #3E5148;
+      --muted: #71847A;
+      --shadow: rgba(62, 81, 72, .12);
+      --pixel: "Pixelify Sans", "Courier New", monospace;
+      --body: "Nunito", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 6%, rgba(255,255,255,.72), transparent 32rem),
+        linear-gradient(180deg, #F8F7ED 0%, #EFF3DF 48%, #F8F7ED 100%);
+      font-family: var(--body);
+      font-size: 16px;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #D98591;
+      outline-offset: 4px;
+    }
+
+    .page-shell { width: min(100% - 32px, 960px); margin: 0 auto; }
+    .hero { padding: 48px 0 24px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before, .eyebrow::after { content: "✦"; color: var(--pink-deep); font-size: .7rem; }
+    h1 {
+      margin: 8px 0 4px;
+      font: 700 clamp(2.6rem, 7vw, 4rem)/1 var(--pixel);
+      letter-spacing: -.045em;
+      color: #485F50;
+    }
+    .hero-copy { max-width: 490px; margin: 12px auto 0; color: #718078; line-height: 1.65; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 24px auto 0;
+    }
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 16px;
+      border: 1px solid rgba(62,81,72,.15);
+      border-radius: 14px;
+      background: var(--cream);
+      box-shadow: 0 4px 0 rgba(62,81,72,.09);
+      color: var(--ink);
+      font-size: .9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .action:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(62,81,72,.09); }
+    .action:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(62,81,72,.09); }
+    .action.primary { background: var(--pink); border-color: #E8AEB5; }
+    .action.primary:hover { background: #F6C8CE; }
+    .action.subtle { background: rgba(255,253,244,.62); box-shadow: none; }
+    .action.danger { color: #9A5457; background: #FFF4F1; }
+    .action:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+    .file-label { cursor: pointer; }
+    #import-file { display: none; }
+    .keyboard-hint { margin: 15px 0 0; color: #89958D; font-size: .78rem; }
+    kbd {
+      display: inline-block;
+      min-width: 23px;
+      padding: 2px 5px;
+      border: 1px solid #D5DDCE;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      background: rgba(255,255,255,.65);
+      color: #65766C;
+      font: 700 .72rem var(--body);
+    }
+
+    .timeline-panel { position: relative; margin: 8px auto 0; }
+    .timeline-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: min(100%, 680px);
+      margin: 0 auto 8px;
+      padding: 0 12px;
+      color: #809087;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    #memory-count { letter-spacing: .03em; text-transform: none; font-weight: 700; }
+    .track {
+      position: relative;
+      width: min(100%, 680px);
+      min-height: 470px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 34px;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255,255,255,.55) 0 2px, transparent 3px),
+        radial-gradient(circle at 86% 34%, rgba(255,255,255,.48) 0 2px, transparent 3px),
+        radial-gradient(circle at 18% 71%, rgba(255,255,255,.5) 0 2px, transparent 3px),
+        linear-gradient(180deg, #E5EDCF 0%, #DDE9C9 100%);
+      box-shadow: inset 0 0 0 1px rgba(93,120,90,.08), 0 18px 45px rgba(79,103,78,.09);
+      isolation: isolate;
+    }
+    .waterway { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .waterway .riverbank { fill: none; stroke: var(--bank); stroke-width: 190; stroke-linecap: round; stroke-linejoin: round; }
+    .waterway .riverwater { fill: none; stroke: var(--water); stroke-width: 166; stroke-linecap: round; stroke-linejoin: round; }
+
+    .stop {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 184px;
+      min-height: 126px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+      transform: translateX(-50%);
+      transition: filter .18s ease;
+    }
+    .stop:hover { filter: drop-shadow(0 5px 4px rgba(67,91,71,.14)); }
+    .stop:hover .pad-art { transform: translateY(-4px) rotate(-2deg); }
+    .pad-art { display: block; width: 150px; height: 78px; transition: transform .18s ease; }
+    .pad-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .stop-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      max-width: 180px;
+      margin-top: -1px;
+      padding: 4px 10px 5px;
+      border-radius: 10px;
+      background: rgba(255,253,244,.82);
+      box-shadow: 0 3px 9px rgba(62,81,72,.06);
+    }
+    .stop-title { max-width: 100%; overflow: hidden; color: #465B4D; font: 600 1rem/1.2 var(--pixel); text-overflow: ellipsis; white-space: nowrap; }
+    .stop-date { color: #7C8B80; font-size: .7rem; font-weight: 800; }
+    .stop.start .stop-copy, .stop.end .stop-copy { background: rgba(255,253,244,.7); }
+    .stop.start .stop-title, .stop.end .stop-title { color: #59725B; }
+    .stop:focus-visible { outline-offset: -5px; border-radius: 20px; }
+
+    #frog {
+      position: absolute;
+      z-index: 5;
+      width: 62px;
+      height: 54px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transform: translateY(var(--hop-lift, 0));
+      filter: drop-shadow(0 5px 2px rgba(53,86,57,.16));
+      transition: filter .15s ease;
+    }
+    #frog svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #frog:hover { filter: drop-shadow(0 7px 3px rgba(53,86,57,.22)); }
+    #frog.hopping { animation: frog-bob .42s ease-in-out; }
+    @keyframes frog-bob { 0%,100% { scale: 1; } 45% { scale: 1.08; } }
+
+    .jumper-on-bank {
+      position: absolute;
+      z-index: 3;
+      width: 76px;
+      height: 92px;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 2px rgba(62,81,72,.10));
+    }
+    .jumper-on-bank svg { width: 100%; height: 100%; }
+    .dragonfly {
+      position: absolute;
+      z-index: 1;
+      width: 40px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      opacity: .58;
+      cursor: pointer;
+      animation: dragonfly-drift 26s ease-in-out infinite alternate;
+    }
+    .dragonfly svg { width: 100%; height: 100%; }
+    @keyframes dragonfly-drift { from { transform: translate(0,0); } to { transform: translate(64px,18px); } }
+    .ripple {
+      position: absolute;
+      z-index: 4;
+      width: 26px;
+      height: 10px;
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: ripple-out .95s ease-out forwards;
+    }
+    .ripple.second { animation-delay: .16s; }
+    @keyframes ripple-out { to { transform: scale(4.8); opacity: 0; } }
+    .speech {
+      position: absolute;
+      z-index: 7;
+      max-width: 180px;
+      padding: 6px 10px;
+      border: 1px solid rgba(62,81,72,.12);
+      border-radius: 12px 12px 12px 3px;
+      background: var(--cream);
+      box-shadow: 0 4px 15px var(--shadow);
+      color: #55685B;
+      font: 600 .82rem var(--pixel);
+      pointer-events: none;
+      animation: speech-in .18s ease-out;
+    }
+    @keyframes speech-in { from { opacity: 0; transform: translateY(5px); } }
+
+    .duck-parade {
+      position: absolute;
+      z-index: 4;
+      left: -160px;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      pointer-events: none;
+      animation: duck-swim 19s linear forwards;
+    }
+    .duck-parade svg { display: block; height: auto; filter: drop-shadow(0 3px 1px rgba(80,100,90,.1)); }
+    .duck-parade .mama { width: 48px; }
+    .duck-parade .baby { width: 28px; }
+    @keyframes duck-swim { to { transform: translateX(calc(680px + 360px)); } }
+
+    .navigation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 22px auto 0;
+    }
+    .nav-button { min-width: 128px; }
+    .nav-status { min-width: 90px; color: #829087; font-size: .78rem; font-weight: 800; text-align: center; }
+    .footer-note { padding: 26px 0 50px; color: #87948B; font-size: .8rem; text-align: center; line-height: 1.6; }
+    .footer-note strong { color: #718375; }
+
+    dialog {
+      width: min(520px, calc(100% - 28px));
+      max-height: min(86vh, 760px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid rgba(62,81,72,.12);
+      border-radius: 24px;
+      background: var(--cream);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(47,66,54,.25);
+    }
+    dialog::backdrop { background: rgba(49,67,57,.38); backdrop-filter: blur(4px); }
+    .dialog-inner { padding: 26px; }
+    .dialog-kicker { margin: 0 0 6px; color: #8A9A8C; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    dialog h2 { margin: 0; color: #4D6554; font: 700 1.9rem/1.1 var(--pixel); overflow-wrap: anywhere; }
+    .memory-date { margin: 7px 0 17px; color: #89968A; font-size: .83rem; font-weight: 800; }
+    .memory-photo { display: block; max-width: 100%; max-height: 340px; margin: 0 auto 18px; border-radius: 14px; object-fit: contain; }
+    .memory-text { margin: 0; color: #52665A; line-height: 1.75; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .memory-link { display: inline-block; margin-top: 17px; color: #A45F68; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-top: 24px; }
+    .dialog-actions .action { min-height: 39px; padding: 8px 13px; }
+
+    .form-title { margin-bottom: 18px; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { display: block; margin-bottom: 14px; }
+    .field span { display: block; margin: 0 0 6px; color: #687C6E; font-size: .8rem; font-weight: 800; }
+    .field input, .field select, .field textarea {
+      display: block;
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid #D9E1D2;
+      border-radius: 11px;
+      background: #fff;
+      color: var(--ink);
+      font: 600 .92rem var(--body);
+    }
+    .field textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
+    .form-help { margin: -5px 0 14px; color: #8B988C; font-size: .76rem; line-height: 1.5; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+
+    #reunion[hidden] { display: none; }
+    #reunion {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 24px;
+      background: linear-gradient(180deg, #CFE3F1, #E2EEF4);
+      animation: reunion-fade .5s ease both;
+    }
+    @keyframes reunion-fade { from { opacity: 0; } }
+    .heart-wash {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100vmin, 680px);
+      transform: translate(-50%, -50%) scale(.04);
+      animation: heart-grow 1.05s cubic-bezier(.2,.8,.2,1) forwards;
+      pointer-events: none;
+    }
+    .heart-wash svg { display: block; width: 100%; height: auto; }
+    @keyframes heart-grow { to { transform: translate(-50%, -50%) scale(1.12); } }
+    .reunion-content {
+      position: relative;
+      z-index: 1;
+      width: min(520px, 100%);
+      padding: 28px 24px 24px;
+      border: 1px solid rgba(255,255,255,.76);
+      border-radius: 28px;
+      background: rgba(255,253,244,.82);
+      box-shadow: 0 20px 70px rgba(76,98,105,.15);
+      text-align: center;
+      opacity: 0;
+      animation: reunion-content-in .7s 1s ease forwards;
+      backdrop-filter: blur(6px);
+    }
+    @keyframes reunion-content-in { to { opacity: 1; transform: translateY(0); } }
+    .reunion-title { margin: 0; color: #536D59; font: 700 clamp(2rem,6vw,2.8rem)/1.1 var(--pixel); }
+    .reunion-copy { margin: 8px 0 18px; color: #7A8A7E; line-height: 1.6; }
+    .reunion-pair { display: flex; align-items: flex-end; justify-content: center; gap: clamp(12px,5vw,42px); width: min(330px, 100%); margin: 0 auto 18px; }
+    .reunion-pair .froggy-large { width: 112px; height: 100px; }
+    .reunion-pair .jumper-large { width: 105px; height: 132px; }
+    .reunion-pair svg { width: 100%; height: 100%; overflow: visible; }
+    .reunion-caption { margin: 0 0 18px; color: #B16D78; font: 600 1rem var(--pixel); }
+    #reunion .action { margin: 0 auto; }
+
+    .toast {
+      position: fixed;
+      z-index: 30;
+      left: 50%;
+      bottom: 22px;
+      max-width: calc(100% - 32px);
+      padding: 10px 15px;
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 12px;
+      background: #4E6657;
+      box-shadow: 0 8px 25px rgba(42,60,48,.18);
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 560px) {
+      .page-shell { width: min(100% - 20px, 960px); }
+      .hero { padding-top: 34px; }
+      .hero-copy { max-width: 330px; font-size: .94rem; }
+      .toolbar { gap: 8px; margin-top: 18px; }
+      .action { min-height: 40px; padding: 9px 12px; font-size: .82rem; }
+      .track { border-radius: 24px; }
+      .stop { width: 160px; }
+      .pad-art { width: 136px; height: 72px; }
+      .stop-copy { max-width: 154px; }
+      .stop-title { font-size: .92rem; }
+      .jumper-on-bank { width: 62px; height: 78px; }
+      .navigation { gap: 7px; }
+      .nav-button { min-width: 112px; }
+      .dialog-inner { padding: 21px 18px; }
+      .form-grid { gap: 7px; }
+      .field input, .field select { padding: 8px; font-size: .85rem; }
+      .reunion-content { padding: 24px 15px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="eyebrow">A little place for your moments</div>
+      <h1>The Timeline</h1>
+      <p class="hero-copy">A quiet little river of memories. Help Froggy hop from one lily pad to the next.</p>
+      <div class="toolbar" aria-label="Timeline tools">
+        <button class="action primary" id="add-memory" type="button">＋ Add a memory</button>
+        <button class="action subtle" id="export-memories" type="button">↓ Export memories</button>
+        <label class="action subtle file-label" for="import-file">↑ Import memories</label>
+        <input id="import-file" type="file" accept="application/json,.json">
+      </div>
+      <p class="keyboard-hint"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrow keys to hop · Click a pad to open its memory</p>
+    </header>
+
+    <main>
+      <section class="timeline-panel" aria-label="Your memory timeline">
+        <div class="timeline-heading"><span>Your story</span><span id="memory-count">0 memories so far</span></div>
+        <div class="track" id="track">
+          <svg class="waterway" id="waterway" aria-hidden="true" preserveAspectRatio="none">
+            <path class="riverbank" id="riverbank" d=""></path>
+            <path class="riverwater" id="riverwater" d=""></path>
+          </svg>
+          <button id="frog" type="button" aria-label="Froggy. Click three times for a little surprise."></button>
+        </div>
+      </section>
+
+      <nav class="navigation" aria-label="Timeline navigation">
+        <button class="action subtle nav-button" id="hop-back" type="button">← Hop back</button>
+        <span class="nav-status" id="hop-status" aria-live="polite">At the beginning</span>
+        <button class="action primary nav-button" id="hop-forward" type="button">Hop forward →</button>
+      </nav>
+    </main>
+
+    <footer class="footer-note">
+      <strong>Your memories stay yours.</strong><br>
+      Changes save in this browser. Export your memories and add the JSON file beside index.html on GitHub Pages to publish them.
+    </footer>
+  </div>
+
+  <dialog id="memory-dialog" aria-labelledby="memory-title">
+    <div class="dialog-inner">
+      <p class="dialog-kicker">A little memory</p>
+      <h2 id="memory-title"></h2>
+      <p class="memory-date" id="memory-date"></p>
+      <img class="memory-photo" id="memory-photo" alt="" hidden>
+      <p class="memory-text" id="memory-text"></p>
+      <a class="memory-link" id="memory-link" target="_blank" rel="noopener noreferrer" hidden>Open memory link ↗</a>
+      <div class="dialog-actions">
+        <button class="action subtle danger" id="delete-memory" type="button">Delete</button>
+        <button class="action subtle" id="edit-memory" type="button">Edit</button>
+        <button class="action primary" id="close-memory" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="editor-dialog" aria-labelledby="editor-heading">
+    <div class="dialog-inner">
+      <p class="dialog-kicker">Add to your river</p>
+      <h2 class="form-title" id="editor-heading">A new memory</h2>
+      <form id="memory-form">
+        <label class="field"><span>Memory title</span><input name="title" maxlength="90" required placeholder="The day we…"></label>
+        <div class="form-grid">
+          <label class="field"><span>Day</span><input name="day" type="number" min="1" max="31" inputmode="numeric" placeholder="DD"></label>
+          <label class="field"><span>Month</span><select name="month"><option value="">Any month</option></select></label>
+          <label class="field"><span>Year</span><input name="year" type="number" min="1" max="9999" inputmode="numeric" placeholder="YYYY"></label>
+        </div>
+        <p class="form-help">The date is optional. Add just a month, a year, or the full date — whatever you remember.</p>
+        <label class="field"><span>Your memory</span><textarea name="text" rows="5" placeholder="Write down what happened…"></textarea></label>
+        <label class="field"><span>Link (optional)</span><input name="link" type="url" placeholder="https://…"></label>
+        <label class="field"><span>Photo (optional)</span><input name="photo" type="text" placeholder="photos/our-day.jpg or an image URL"></label>
+        <p class="form-help">For a photo stored in your GitHub repository, put it in a folder such as <strong>photos</strong> and enter its path here.</p>
+        <div class="form-actions">
+          <button class="action subtle" id="cancel-editor" type="button">Cancel</button>
+          <button class="action primary" type="submit">Save memory</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <section id="reunion" hidden aria-labelledby="reunion-title">
+    <div class="heart-wash" aria-hidden="true">
+      <svg viewBox="0 0 100 90" role="presentation"><path fill="#F2B9C1" d="M50 87 8 48C-7 33 2 7 23 5c12-1 21 5 27 16C56 10 66 4 78 5c21 2 29 28 14 43Z"/></svg>
+    </div>
+    <div class="reunion-content">
+      <p class="dialog-kicker">The last little hop</p>
+      <h2 class="reunion-title" id="reunion-title">Froggy found Jumper</h2>
+      <p class="reunion-copy">After every little leap, every turn, and every memory — they found their way to each other.</p>
+      <div class="reunion-pair" aria-label="Froggy and Jumper together">
+        <div class="froggy-large" id="reunion-frog"></div>
+        <div class="jumper-large" id="reunion-jumper"></div>
+      </div>
+      <p class="reunion-caption">a little love, all the way home ♡</p>
+      <button class="action primary" id="back-to-pond" type="button">Wander through again</button>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const MONTHS = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const STORAGE_KEY = 'the-timeline-memories-v1';
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const FROG = `
+        <svg viewBox="0 0 64 54" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="10" y="20" width="44" height="27" rx="12" fill="#4D8B62"/>
+          <rect x="14" y="25" width="36" height="20" rx="8" fill="#72AE78"/>
+          <rect x="14" y="6" width="15" height="19" rx="6" fill="#68A875"/>
+          <rect x="35" y="6" width="15" height="19" rx="6" fill="#68A875"/>
+          <rect x="17" y="8" width="9" height="12" fill="#F7F4DF"/>
+          <rect x="38" y="8" width="9" height="12" fill="#F7F4DF"/>
+          <rect x="20" y="11" width="4" height="7" fill="#354B3E"/>
+          <rect x="41" y="11" width="4" height="7" fill="#354B3E"/>
+          <rect x="21" y="12" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="42" y="12" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="17" y="29" width="7" height="4" fill="#E89DA2" opacity=".9"/>
+          <rect x="40" y="29" width="7" height="4" fill="#E89DA2" opacity=".9"/>
+          <rect x="29" y="33" width="7" height="2" fill="#355B46"/>
+          <rect x="7" y="39" width="12" height="8" rx="3" fill="#4D8B62"/>
+          <rect x="45" y="39" width="12" height="8" rx="3" fill="#4D8B62"/>
+          <rect x="13" y="44" width="9" height="5" fill="#3F7654"/>
+          <rect x="43" y="44" width="9" height="5" fill="#3F7654"/>
+        </svg>`;
+
+      // Pixel-style portrait: shoulder-length curls, a soft face, and a simple pink outfit.
+      const JUMPER = `
+        <svg viewBox="0 0 64 88" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- curly hair silhouette -->
+          <rect x="14" y="11" width="36" height="35" fill="#674451"/>
+          <rect x="9" y="17" width="9" height="26" fill="#674451"/>
+          <rect x="46" y="17" width="9" height="26" fill="#674451"/>
+          <rect x="17" y="5" width="9" height="10" fill="#805363"/>
+          <rect x="27" y="2" width="10" height="11" fill="#805363"/>
+          <rect x="38" y="6" width="9" height="10" fill="#805363"/>
+          <rect x="7" y="25" width="10" height="10" fill="#805363"/>
+          <rect x="47" y="25" width="10" height="10" fill="#805363"/>
+          <rect x="12" y="39" width="10" height="11" fill="#805363"/>
+          <rect x="43" y="39" width="10" height="11" fill="#805363"/>
+          <rect x="18" y="13" width="28" height="29" fill="#EDBEA1"/>
+          <!-- hair fringe -->
+          <rect x="17" y="12" width="29" height="8" fill="#674451"/>
+          <rect x="21" y="17" width="8" height="6" fill="#805363"/>
+          <rect x="34" y="16" width="9" height="5" fill="#805363"/>
+          <!-- face -->
+          <rect x="23" y="27" width="4" height="4" fill="#493D3B"/>
+          <rect x="38" y="27" width="4" height="4" fill="#493D3B"/>
+          <rect x="19" y="32" width="6" height="3" fill="#E79B9E"/>
+          <rect x="40" y="32" width="6" height="3" fill="#E79B9E"/>
+          <rect x="29" y="35" width="8" height="2" fill="#A45D65"/>
+          <!-- neck and dress -->
+          <rect x="28" y="41" width="9" height="8" fill="#EDBEA1"/>
+          <rect x="19" y="47" width="28" height="8" fill="#E69B97"/>
+          <path d="M19 51h-5v8h5v9h27v-9h5v-8h-5v-4H19z" fill="#F2B9C1"/>
+          <rect x="24" y="55" width="16" height="14" fill="#E9A4AD"/>
+          <rect x="29" y="58" width="6" height="5" fill="#FFF1E6"/>
+          <!-- arms -->
+          <rect x="12" y="51" width="7" height="17" fill="#EDBEA1"/>
+          <rect x="45" y="51" width="7" height="17" fill="#EDBEA1"/>
+          <rect x="11" y="65" width="8" height="5" fill="#EDBEA1"/>
+          <rect x="45" y="65" width="8" height="5" fill="#EDBEA1"/>
+          <!-- legs and shoes -->
+          <rect x="23" y="69" width="7" height="10" fill="#EDBEA1"/>
+          <rect x="35" y="69" width="7" height="10" fill="#EDBEA1"/>
+          <rect x="19" y="77" width="12" height="6" fill="#8D789A"/>
+          <rect x="34" y="77" width="12" height="6" fill="#8D789A"/>
+          <rect x="20" y="78" width="8" height="2" fill="#B6A4C0"/>
+          <rect x="35" y="78" width="8" height="2" fill="#B6A4C0"/>
+        </svg>`;
+
+      const PAD = `
+        <svg viewBox="0 0 160 82" shape-rendering="crispEdges" aria-hidden="true">
+          <ellipse cx="80" cy="48" rx="68" ry="25" fill="#709A78"/>
+          <path d="M80 48 146 18 137 41 112 55 80 48Z" fill="#CFE3F1"/>
+          <ellipse cx="77" cy="45" rx="58" ry="19" fill="#9DBF91"/>
+          <path d="M78 45 134 21 127 39 107 51 78 45Z" fill="#CFE3F1"/>
+          <path d="M29 49h26v4H29zM98 55h25v3H98z" fill="#B8D0A2" opacity=".9"/>
+          <g transform="translate(28 27)">
+            <rect x="10" y="0" width="7" height="9" fill="#F6D5D6"/>
+            <rect x="4" y="6" width="7" height="8" fill="#F2B9C1"/>
+            <rect x="16" y="6" width="7" height="8" fill="#F2B9C1"/>
+            <rect x="9" y="12" width="9" height="7" fill="#E69B97"/>
+            <rect x="11" y="8" width="5" height="5" fill="#FFF3E8"/>
+          </g>
+        </svg>`;
+
+      const DRAGONFLY = `<svg viewBox="0 0 48 30" shape-rendering="crispEdges" aria-hidden="true">
+        <path d="M23 14 8 3h-5l15 14zM25 14 40 3h5L30 17zM22 16 7 25h-4l15-12zM26 16l15 9h4L30 13z" fill="#F8FCFA" opacity=".9"/>
+        <rect x="21" y="11" width="6" height="5" fill="#6F9B88"/><rect x="25" y="12" width="9" height="3" fill="#6F9B88"/><rect x="32" y="11" width="4" height="4" fill="#536F62"/>
+      </svg>`;
+
+      const DUCK_MAMA = `<svg class="mama" viewBox="0 0 48 34" shape-rendering="crispEdges" aria-hidden="true"><rect x="12" y="12" width="28" height="18" rx="7" fill="#FFF8E8"/><rect x="8" y="5" width="17" height="17" rx="6" fill="#FFF8E8"/><rect x="12" y="9" width="3" height="3" fill="#514B40"/><rect x="23" y="15" width="9" height="6" fill="#E9DCC2"/><rect x="3" y="13" width="8" height="4" fill="#E8A05D"/><rect x="18" y="29" width="7" height="3" fill="#D99558"/><rect x="34" y="29" width="7" height="3" fill="#D99558"/></svg>`;
+      const DUCK_BABY = `<svg class="baby" viewBox="0 0 30 25" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="9" width="18" height="13" rx="5" fill="#F5D77C"/><rect x="5" y="4" width="12" height="12" rx="4" fill="#FFE99C"/><rect x="8" y="7" width="2" height="2" fill="#514B40"/><rect x="1" y="12" width="6" height="3" fill="#E8A05D"/><rect x="11" y="21" width="5" height="2" fill="#D99558"/></svg>`;
+
+      let memories = [];
+      let baseData = '[]';
+      let currentStop = 0;
+      let selectedId = null;
+      let editingId = null;
+      let hopping = false;
+      let frogBoops = 0;
+      let toastTimer = null;
+      let deleteArmed = false;
+      let currentPositions = [];
+
+      const track = $('track');
+      const frog = $('frog');
+      const memoryDialog = $('memory-dialog');
+      const editorDialog = $('editor-dialog');
+      const form = $('memory-form');
+      const monthSelect = form.elements.month;
+      monthSelect.innerHTML = MONTHS.map((month, index) => `<option value="${index || ''}">${month || 'Any month'}</option>`).join('');
+      frog.innerHTML = FROG;
+      $('reunion-frog').innerHTML = FROG;
+      $('reunion-jumper').innerHTML = JUMPER;
+
+      function makeId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+        return `memory-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      }
+      function cleanMemory(raw) {
+        return {
+          id: String(raw.id || makeId()),
+          title: String(raw.title || 'Untitled memory').slice(0, 90),
+          day: raw.day === '' || raw.day == null ? '' : String(raw.day),
+          month: raw.month === '' || raw.month == null ? '' : String(raw.month),
+          year: raw.year === '' || raw.year == null ? '' : String(raw.year),
+          text: String(raw.text || ''),
+          link: String(raw.link || ''),
+          photo: String(raw.photo || '')
+        };
+      }
+      function dateLabel(memory) {
+        const parts = [];
+        if (memory.day) parts.push(memory.day);
+        if (memory.month) parts.push(MONTHS[Number(memory.month)] || '');
+        if (memory.year) parts.push(memory.year);
+        return parts.filter(Boolean).join(' ') || 'Date not set';
+      }
+      function dateSortValue(memory) {
+        const year = Number(memory.year) || 9999;
+        const month = Number(memory.month) || 13;
+        const day = Number(memory.day) || 32;
+        return year * 10000 + month * 100 + day;
+      }
+      function sortMemories() {
+        memories.sort((a, b) => dateSortValue(a) - dateSortValue(b) || a.title.localeCompare(b.title));
+      }
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      }
+      function safeImageSource(source) {
+        const value = String(source || '').trim();
+        if (!value) return '';
+        if (/^(https?:\/\/|\.\.?\/|[a-zA-Z0-9_-]+\/)/.test(value)) return value;
+        return '';
+      }
+      function showToast(message) {
+        const toast = $('toast');
+        toast.textContent = message;
+        toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
+      }
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ base: baseData, memories }));
+        } catch (error) {
+          showToast('This browser could not save the changes. Export a copy to keep them.');
+        }
+      }
+
+      function positionsForCurrentWidth() {
+        const width = track.clientWidth;
+        const center = width / 2;
+        const offset = Math.min(112, Math.max(58, width * .205));
+        const positions = [{ kind: 'start', x: center, y: 116, title: 'The beginning', date: 'Start here' }];
+        memories.forEach((memory, index) => {
+          positions.push({
+            kind: 'memory',
+            id: memory.id,
+            x: center + (index % 2 === 0 ? offset : -offset),
+            y: 292 + index * 210,
+            title: memory.title,
+            date: dateLabel(memory)
+          });
+        });
+        positions.push({ kind: 'end', x: center, y: 292 + memories.length * 210, title: 'Jumper is waiting', date: 'The final little hop' });
+        return positions;
+      }
+      function makeRiverPath(positions, height, width) {
+        const center = width / 2;
+        let d = `M ${center} -36`;
+        let previous = { x: center, y: -36 };
+        positions.forEach((point) => {
+          const mid = (previous.y + point.y) / 2;
+          d += ` C ${previous.x} ${mid}, ${point.x} ${mid}, ${point.x} ${point.y}`;
+          previous = point;
+        });
+        const tail = height - 24;
+        const mid = (previous.y + tail) / 2;
+        d += ` C ${previous.x} ${mid}, ${center} ${mid}, ${center} ${tail}`;
+        return d;
+      }
+      function render() {
+        const positions = positionsForCurrentWidth();
+        currentPositions = positions;
+        const finalY = positions[positions.length - 1].y;
+        const height = Math.max(470, finalY + 190);
+        track.style.height = `${height}px`;
+        const width = track.clientWidth;
+        const path = makeRiverPath(positions, height, width);
+        $('waterway').setAttribute('viewBox', `0 0 ${width} ${height}`);
+        $('riverbank').setAttribute('d', path);
+        $('riverwater').setAttribute('d', path);
+        track.querySelectorAll('.stop, .jumper-on-bank, .dragonfly, .duck-parade, .speech, .ripple').forEach((node) => node.remove());
+
+        positions.forEach((point, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `stop ${point.kind}`;
+          button.style.left = `${point.x}px`;
+          button.style.top = `${point.y - 45}px`;
+          if (point.kind === 'memory') {
+            button.setAttribute('aria-label', `Open memory: ${point.title}, ${point.date}`);
+          } else if (point.kind === 'start') {
+            button.setAttribute('aria-label', 'Return Froggy to the beginning');
+          } else {
+            button.setAttribute('aria-label', 'Hop to Jumper for the ending');
+          }
+          button.innerHTML = `<span class="pad-art">${PAD}</span><span class="stop-copy"><span class="stop-title">${escapeHTML(point.title)}</span><span class="stop-date">${escapeHTML(point.date)}</span></span>`;
+          button.addEventListener('click', () => {
+            if (point.kind === 'memory') goTo(index, true);
+            else if (point.kind === 'end') goTo(index, false);
+            else goTo(0, false);
+          });
+          track.appendChild(button);
+
+          if (point.kind === 'end') {
+            const jumper = document.createElement('div');
+            jumper.className = 'jumper-on-bank';
+            jumper.style.left = `${Math.max(0, Math.min(width - 78, point.x + 63))}px`;
+            jumper.style.top = `${point.y - 58}px`;
+            jumper.innerHTML = JUMPER;
+            track.appendChild(jumper);
+          }
+        });
+
+        const fly = document.createElement('button');
+        fly.type = 'button';
+        fly.className = 'dragonfly';
+        fly.style.left = `${Math.max(12, width * .17)}px`;
+        fly.style.top = '176px';
+        fly.setAttribute('aria-label', 'A tiny dragonfly. Click to make a wish.');
+        fly.innerHTML = DRAGONFLY;
+        fly.addEventListener('click', () => {
+          say('Make a little wish ✦', parseFloat(fly.style.left), parseFloat(fly.style.top));
+          fly.remove();
+        });
+        track.appendChild(fly);
+
+        currentStop = Math.max(0, Math.min(currentStop, positions.length - 1));
+        placeFrog(positions[currentStop]);
+        $('memory-count').textContent = `${memories.length} ${memories.length === 1 ? 'memory' : 'memories'} so far`;
+        updateNavigation();
+      }
+      function placeFrog(point) {
+        frog.style.left = `${point.x - 31}px`;
+        frog.style.top = `${point.y - 81}px`;
+        frog.style.setProperty('--hop-lift', '0px');
+      }
+      function updateNavigation() {
+        $('hop-back').disabled = hopping || currentStop === 0;
+        $('hop-forward').disabled = hopping || currentStop >= currentPositions.length - 1;
+        $('hop-status').textContent = currentStop === 0 ? 'At the beginning' : currentStop === currentPositions.length - 1 ? 'At the end' : `Hop ${currentStop} of ${currentPositions.length - 1}`;
+      }
+      function followFrog(point) {
+        const trackTop = track.getBoundingClientRect().top + window.scrollY;
+        const target = trackTop + point.y - window.innerHeight * .40;
+        window.scrollTo({ top: Math.max(0, target), behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+      function makeRipple(point) {
+        [0, 1].forEach((number) => {
+          const ripple = document.createElement('span');
+          ripple.className = `ripple${number ? ' second' : ''}`;
+          ripple.style.left = `${point.x + 2}px`;
+          ripple.style.top = `${point.y + 26}px`;
+          track.appendChild(ripple);
+          ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+        });
+      }
+      function hopTo(targetIndex) {
+        return new Promise((resolve) => {
+          const from = currentPositions[currentStop];
+          const to = currentPositions[targetIndex];
+          const duration = reducedMotion ? 1 : 470;
+          const started = performance.now();
+          frog.classList.add('hopping');
+          function frame(now) {
+            const progress = Math.min(1, (now - started) / duration);
+            const eased = progress < .5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+            const x = from.x + (to.x - from.x) * eased;
+            const y = from.y + (to.y - from.y) * eased;
+            const lift = -Math.sin(progress * Math.PI) * 86;
+            frog.style.left = `${x - 31}px`;
+            frog.style.top = `${y - 81}px`;
+            frog.style.setProperty('--hop-lift', `${lift}px`);
+            if (progress < 1) {
+              requestAnimationFrame(frame);
+            } else {
+              currentStop = targetIndex;
+              frog.style.setProperty('--hop-lift', '0px');
+              frog.classList.remove('hopping');
+              makeRipple(to);
+              followFrog(to);
+              resolve();
+            }
+          }
+          requestAnimationFrame(frame);
+        });
+      }
+      async function goTo(targetIndex, openMemory) {
+        if (hopping || targetIndex < 0 || targetIndex >= currentPositions.length) return;
+        hopping = true;
+        updateNavigation();
+        while (currentStop !== targetIndex) {
+          const step = currentStop + Math.sign(targetIndex - currentStop);
+          await hopTo(step);
+        }
+        hopping = false;
+        updateNavigation();
+        const point = currentPositions[currentStop];
+        if (point.kind === 'memory' && openMemory) showMemory(point.id);
+        if (point.kind === 'end') showReunion();
+      }
+      function showMemory(id) {
+        const memory = memories.find((item) => item.id === id);
+        if (!memory) return;
+        selectedId = id;
+        deleteArmed = false;
+        $('delete-memory').textContent = 'Delete';
+        $('memory-title').textContent = memory.title;
+        $('memory-date').textContent = dateLabel(memory);
+        $('memory-text').textContent = memory.text || 'A little memory, waiting to be written.';
+        const photoSrc = safeImageSource(memory.photo);
+        const photo = $('memory-photo');
+        if (photoSrc) {
+          photo.src = photoSrc;
+          photo.hidden = false;
+          photo.onerror = () => { photo.hidden = true; };
+        } else {
+          photo.hidden = true;
+          photo.removeAttribute('src');
+        }
+        const link = $('memory-link');
+        if (/^https?:\/\//i.test(memory.link)) {
+          link.href = memory.link;
+          link.hidden = false;
+        } else {
+          link.hidden = true;
+          link.removeAttribute('href');
+        }
+        memoryDialog.showModal();
+      }
+      function openEditor(id = null) {
+        editingId = id;
+        form.reset();
+        const memory = id ? memories.find((item) => item.id === id) : null;
+        $('editor-heading').textContent = memory ? 'Edit this memory' : 'A new memory';
+        if (memory) {
+          for (const name of ['title', 'day', 'month', 'year', 'text', 'link', 'photo']) form.elements[name].value = memory[name] ?? '';
+        }
+        editorDialog.showModal();
+        setTimeout(() => form.elements.title.focus(), 30);
+      }
+      function showReunion() {
+        $('reunion').hidden = false;
+        $('back-to-pond').focus();
+      }
+      function hideReunion() {
+        $('reunion').hidden = true;
+        currentStop = 0;
+        placeFrog(currentPositions[0]);
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        updateNavigation();
+      }
+      function say(message, x, y) {
+        const bubble = document.createElement('div');
+        bubble.className = 'speech';
+        bubble.textContent = message;
+        bubble.style.left = `${Math.max(8, Math.min(track.clientWidth - 170, x))}px`;
+        bubble.style.top = `${Math.max(8, y - 22)}px`;
+        track.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 1700);
+      }
+      function duckSecret() {
+        if (track.querySelector('.duck-parade')) return;
+        const parade = document.createElement('div');
+        parade.className = 'duck-parade';
+        parade.style.top = `${Math.max(130, currentPositions[currentStop].y + 70)}px`;
+        parade.innerHTML = DUCK_MAMA + DUCK_BABY + DUCK_BABY;
+        track.appendChild(parade);
+        parade.addEventListener('animationend', () => parade.remove(), { once: true });
+        showToast('A mama duck and her little ducklings came to say hello.');
+      }
+
+      // Controls and small optional surprises.
+      $('add-memory').addEventListener('click', () => openEditor());
+      $('hop-back').addEventListener('click', () => goTo(currentStop - 1, false));
+      $('hop-forward').addEventListener('click', () => goTo(currentStop + 1, false));
+      $('close-memory').addEventListener('click', () => memoryDialog.close());
+      $('edit-memory').addEventListener('click', () => { memoryDialog.close(); openEditor(selectedId); });
+      $('delete-memory').addEventListener('click', () => {
+        if (!deleteArmed) {
+          deleteArmed = true;
+          $('delete-memory').textContent = 'Tap again to delete';
+          return;
+        }
+        memories = memories.filter((item) => item.id !== selectedId);
+        currentStop = 0;
+        saveLocal();
+        memoryDialog.close();
+        render();
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        showToast('Memory deleted.');
+      });
+      $('cancel-editor').addEventListener('click', () => editorDialog.close());
+      $('back-to-pond').addEventListener('click', hideReunion);
+      $('frog').addEventListener('click', () => {
+        const point = currentPositions[currentStop] || { x: track.clientWidth / 2, y: 116 };
+        frogBoops += 1;
+        say(['Ribbit!', 'Hello, friend!', 'A secret visitor!'][Math.min(frogBoops - 1, 2)], Math.max(8, point.x - 38), point.y - 65);
+        if (frogBoops === 3) duckSecret();
+        if (frogBoops > 3) frogBoops = 0;
+      });
+      track.addEventListener('click', (event) => {
+        if (event.target.closest('button, .speech, .jumper-on-bank')) return;
+        const rect = track.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        track.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const raw = Object.fromEntries(data.entries());
+        const day = raw.day.trim();
+        const month = raw.month.trim();
+        const year = raw.year.trim();
+        if (day && Number(day) > 31) { showToast('Please enter a day from 1 to 31.'); return; }
+        if (day && Number(day) < 1) { showToast('Please enter a valid day.'); return; }
+        const value = cleanMemory({ ...raw, day, month, year, id: editingId || makeId() });
+        if (editingId) {
+          const index = memories.findIndex((item) => item.id === editingId);
+          if (index >= 0) memories[index] = value;
+        } else {
+          memories.push(value);
+        }
+        sortMemories();
+        currentStop = 0;
+        saveLocal();
+        editorDialog.close();
+        render();
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        showToast(editingId ? 'Memory updated.' : 'A new memory joined the river.');
+        editingId = null;
+      });
+
+      $('export-memories').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(memories, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'memories.json';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        showToast('memories.json exported. Add it beside index.html on GitHub.');
+      });
+      $('import-file').addEventListener('change', async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const list = Array.isArray(parsed) ? parsed : parsed.memories;
+          if (!Array.isArray(list)) throw new Error('Invalid memories file');
+          memories = list.map(cleanMemory);
+          sortMemories();
+          currentStop = 0;
+          saveLocal();
+          render();
+          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+          showToast(`${memories.length} memories imported.`);
+        } catch (error) {
+          showToast('That file could not be read. Please choose a memories.json file.');
+        } finally {
+          event.target.value = '';
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (!memoryDialog.open && !editorDialog.open && $('reunion').hidden) {
+          const target = event.target;
+          if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+          const key = event.key.toLowerCase();
+          const direction = ['arrowup', 'arrowleft', 'w', 'a'].includes(key) ? -1 : ['arrowdown', 'arrowright', 's', 'd'].includes(key) ? 1 : 0;
+          if (direction) {
+            event.preventDefault();
+            goTo(currentStop + direction, false);
+          }
+        }
+        if (event.key === 'Escape' && !$('reunion').hidden) hideReunion();
+      });
+
+      async function loadMemories() {
+        try {
+          const response = await fetch('memories.json', { cache: 'no-store' });
+          if (response.ok) {
+            const fileData = await response.json();
+            if (Array.isArray(fileData)) memories = fileData.map(cleanMemory);
+          }
+        } catch (error) {
+          // A missing memories.json is normal for a brand-new project.
+        }
+        sortMemories();
+        baseData = JSON.stringify(memories);
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && saved.base === baseData && Array.isArray(saved.memories)) {
+            memories = saved.memories.map(cleanMemory);
+            sortMemories();
+          }
+        } catch (error) {
+          // Ignore invalid local drafts and continue with the repository data.
+        }
+        render();
+      }
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (!hopping) render();
+        }, 100);
+      });
+
+      loadMemories();
+    })();
+  </script>
+</body>
+</html>
